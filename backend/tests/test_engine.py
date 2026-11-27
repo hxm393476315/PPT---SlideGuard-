@@ -27,6 +27,7 @@ def test_analyze_and_fix_demo_pptx(tmp_path: Path):
     assert report.stats["overlap"] >= 1
     assert report.stats["text_overflow"] >= 1
     assert report.stats["alignment"] >= 1
+    assert report.stats["spelling"] >= 1
 
     # 默认规则下不随意改动字号
     assert report.stats["font_size"] == 0
@@ -42,6 +43,7 @@ def test_analyze_and_fix_demo_pptx(tmp_path: Path):
     assert dst.exists()
     assert after.stats["font_family"] == 0
     assert after.stats["bounds_margin"] == 0
+    assert after.stats["spelling"] == 0
 
     # 验证颜色、加粗、所有原稿字号被完整保留，且画布内无重叠无不对齐的标题位置绝对不变
     prs_src = Presentation(str(src))
@@ -136,3 +138,18 @@ def test_api_endpoints(tmp_path: Path):
     dl_res = client.get(f"/api/download/{fix_data['download_id']}")
     assert dl_res.status_code == 200
     assert len(dl_res.content) > 1000
+
+
+def test_spelling_check_and_preserve_styles(tmp_path: Path):
+    from app.utils.spellcheck import check_text_spelling
+
+    # 验证常见缩写/驼峰/URL 不会误报，错别字与拼写错误可精准检出
+    findings = check_text_spelling(
+        "KPI 与 OOXML 和 TraceID 正常；以经完成 Data analisis，详见 https://example.com/presntation"
+    )
+    wrongs = {(f.lang, f.wrong): f.suggestion for f in findings}
+    assert wrongs[("zh", "以经")] == "已经"
+    assert wrongs[("en", "analisis")] == "analysis"
+    assert ("en", "KPI") not in wrongs
+    assert ("en", "TraceID") not in wrongs
+    assert ("en", "presntation") not in wrongs

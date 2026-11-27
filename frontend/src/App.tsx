@@ -23,7 +23,7 @@ import { WireframeCanvas } from './components/WireframeCanvas';
 import type { AnalysisReport, FixResponse, IssueItem, PresetItem, RuleConfig } from './types/ppt';
 import { DEFAULT_RULES } from './types/ppt';
 
-const STORAGE_KEY = 'slideguard_rules_v2';
+const STORAGE_KEY = 'slideguard_rules_v3';
 
 function loadSavedRules(): RuleConfig {
   try {

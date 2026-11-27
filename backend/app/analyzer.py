@@ -22,6 +22,7 @@ from app.utils.ooxml import (
     extract_theme_fonts,
     has_cjk,
 )
+from app.utils.spellcheck import collect_shape_spelling_findings
 
 
 def _get_shape_kind(shape, slide_h: float, sizes: list[float]) -> ShapeKind:
@@ -514,6 +515,48 @@ def analyze_presentation(
                             )
                         )
 
+        # 7) 中文错别字与英文拼写检查（覆盖普通文本框、表格、组合图形）
+        if rules.check_spelling:
+            for m in shapes_meta:
+                findings = collect_shape_spelling_findings(m["shape"])
+                if not findings:
+                    continue
+                replacements = [
+                    {"lang": f.lang, "wrong": f.wrong, "right": f.suggestion}
+                    for f in findings
+                    if f.suggestion
+                ]
+                zh_items = [
+                    f"「{f.wrong}」→「{f.suggestion}」" if f.suggestion else f"「{f.wrong}」"
+                    for f in findings
+                    if f.lang == "zh"
+                ]
+                en_items = [
+                    f"{f.wrong} → {f.suggestion}" if f.suggestion else f"{f.wrong}（未识别拼写）"
+                    for f in findings
+                    if f.lang == "en"
+                ]
+                parts = []
+                if zh_items:
+                    parts.append("中文疑似错别字：" + "、".join(zh_items))
+                if en_items:
+                    parts.append("英文疑似拼写错误：" + "、".join(en_items))
+
+                issues.append(
+                    IssueItem(
+                        id=next_id("spell", slide_idx, m["shape_id"]),
+                        slide_index=slide_idx,
+                        shape_id=m["shape_id"],
+                        shape_name=m["name"],
+                        category="spelling",
+                        severity="warning",
+                        title=f"发现 {len(findings)} 处中英文拼写/错别字问题",
+                        description="；".join(parts),
+                        auto_fixable=len(replacements) > 0,
+                        fix_payload={"replacements": replacements},
+                    )
+                )
+
         slide_shapes_out: list[ShapeBox] = []
         for m in shapes_meta:
             fonts_merged = sorted(set(m["zh_fonts"] + m["en_fonts"]))
@@ -562,6 +605,7 @@ def analyze_presentation(
         "text_overflow": 0,
         "overlap": 0,
         "alignment": 0,
+        "spelling": 0,
     }
     for item in issues:
         stats[item.category] = stats.get(item.category, 0) + 1

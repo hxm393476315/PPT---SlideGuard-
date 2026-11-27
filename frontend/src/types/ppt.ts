@@ -4,7 +4,8 @@ export type IssueCategory =
   | 'bounds_margin'
   | 'text_overflow'
   | 'overlap'
-  | 'alignment';
+  | 'alignment'
+  | 'spelling';
 
 export type IssueSeverity = 'error' | 'warning' | 'info';
 
@@ -40,6 +41,7 @@ export interface RuleConfig {
   check_text_overflow: boolean;
   check_overlap: boolean;
   check_alignment: boolean;
+  check_spelling: boolean;
 }
 
 export interface PresetItem {
@@ -159,6 +161,12 @@ export const CATEGORY_META: Record<
     bg: 'bg-sky-50',
     border: 'border-sky-200',
   },
+  spelling: {
+    label: '错别字/拼写',
+    color: 'text-teal-700',
+    bg: 'bg-teal-50',
+    border: 'border-teal-200',
+  },
 };
 
 export const DEFAULT_RULES: RuleConfig = {
@@ -183,4 +191,5 @@ export const DEFAULT_RULES: RuleConfig = {
   check_text_overflow: true,
   check_overlap: true,
   check_alignment: true,
+  check_spelling: true,
 };

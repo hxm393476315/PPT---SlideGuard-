@@ -11,6 +11,7 @@ IssueCategory = Literal[
     "text_overflow",
     "overlap",
     "alignment",
+    "spelling",
 ]
 
 IssueSeverity = Literal["error", "warning", "info"]
@@ -49,6 +50,7 @@ class RuleConfig(BaseModel):
     check_text_overflow: bool = Field(default=True, description="检查严重文本溢出（不改动字号）")
     check_overlap: bool = Field(default=True, description="检查内容块重叠")
     check_alignment: bool = Field(default=True, description="检查近邻元素对齐")
+    check_spelling: bool = Field(default=True, description="检查中文错别字与英文拼写")
 
 
 class PresetItem(BaseModel):

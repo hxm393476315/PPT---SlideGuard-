@@ -262,6 +262,7 @@ export const RuleConfigPanel: React.FC<RuleConfigPanelProps> = ({
                   ['check_text_overflow', '严重文本溢出拉高（不改字号）'],
                   ['check_overlap', '内容块重叠避让'],
                   ['check_alignment', '近邻对齐吸附'],
+                  ['check_spelling', '中文错别字与英文拼写检查'],
                 ] as const
               ).map(([field, label]) => (
                 <label

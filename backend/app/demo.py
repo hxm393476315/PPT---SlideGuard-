@@ -68,7 +68,7 @@ def generate_demo_pptx(output_path: Path) -> Path:
     )
     _add_textbox(
         s2, 48, 235, 400, 120,
-        "移动端转化漏斗优化后，注册到首单转化周期从 6.2 天缩短至 3.8 天。",
+        "移动端转化漏斗优化后，以经将注册到首单转化周期从 6.2 天缩短至 3.8 天（Data analisis）。",
         zh_font="仿宋", en_font="Verdana", size_pt=14, color_rgb=(51, 65, 85)
     )
     # 右侧超边界文本框

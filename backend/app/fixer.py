@@ -10,6 +10,7 @@ from app.utils.ooxml import (
     apply_text_frame_font_size,
     pt_to_emu,
 )
+from app.utils.spellcheck import apply_shape_spelling_fixes
 
 
 def apply_selected_fixes(
@@ -89,6 +90,11 @@ def apply_selected_fixes(
                 if "target_top_pt" in payload:
                     target_shape.top = pt_to_emu(float(payload["target_top_pt"]))
 
+            elif issue.category == "spelling":
+                replacements = payload.get("replacements") or []
+                if replacements:
+                    apply_shape_spelling_fixes(target_shape, replacements)
+
             applied_count += 1
             category_counts[issue.category] = category_counts.get(issue.category, 0) + 1
         except Exception:
@@ -104,6 +110,7 @@ def apply_selected_fixes(
         "text_overflow": "文本溢出修正",
         "overlap": "重叠避让",
         "alignment": "元素对齐吸附",
+        "spelling": "错别字与英文拼写纠错",
     }
     summary = [
         f"{label_map.get(cat, cat)}：已修复 {cnt} 项"
